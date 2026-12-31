@@ -13,3 +13,4 @@ Mix two Japanese things and discover something new. Rice + water = sake. Mountai
 Single `index.html`, no build step.
 
 日本語版: [README.ja.md](README.ja.md)
+- When a new version is available, an update notice appears at the bottom of the page. Tap "Update" to switch to the latest version.
