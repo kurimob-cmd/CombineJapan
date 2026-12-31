@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMBINE JAPAN — Mix Japanese Things, Discover 216 Items</title>
+<meta name="description" content="Combine two Japanese things to discover new ones: rice + water = sake, mountain + snow = Mt. Fuji. A free browser-only discovery game with 216 items, no signup.">
+<link rel="canonical" href="https://kurimob-cmd.github.io/CombineJapan/">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="COMBINE JAPAN — Mix Japanese Things, Discover 216 Items">
+<meta property="og:description" content="Rice + water = sake. Mountain + snow = Mt. Fuji. How many of the 216 can you find? Free, no signup, browser only.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kurimob-cmd.github.io/CombineJapan/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"COMBINE JAPAN","url":"https://kurimob-cmd.github.io/CombineJapan/","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Combine two Japanese things to discover 216 items, from sake and sushi to Mt. Fuji and ninja. Free, no signup, browser only."}
+</script>
+<style>
+:root{
+  --bg:#f7f1e3; --card:#fffdf6; --ink:#2b2118; --muted:#6b5a48;
+  --accent:#b03a2e; --accent-ink:#ffffff; --gold:#755c00; --gold-bg:#fdf3c4;
+  --rare:#6c3483; --rare-bg:#f2e4f7; --line:#e2d5bd; --sel:#b03a2e;
+  --focus:#1a5276;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.5;padding-bottom:190px}
+header{padding:18px 16px 8px;text-align:center}
+h1{margin:0;font-size:1.7rem;letter-spacing:.04em}
+h1 .jp{color:var(--accent)}
+.tagline{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.topbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.pill{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;
+  background:var(--card);color:var(--ink);font-weight:700}
+.pill[aria-pressed="true"]{background:var(--ink);color:#fff}
+.pill:focus-visible,.item:focus-visible,.bigbtn:focus-visible,input:focus-visible,a:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px}
+.progresswrap{max-width:640px;margin:14px auto 0;padding:0 16px}
+.progresslabel{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem}
+.progressbar{height:14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden;margin-top:4px}
+.progressfill{height:100%;width:0;background:var(--accent);transition:width .5s ease}
+main{max-width:860px;margin:0 auto;padding:10px 12px}
+.searchrow{display:flex;gap:8px;margin:10px 0}
+.searchrow input{flex:1;min-height:44px;padding:8px 12px;border:2px solid var(--line);
+  border-radius:12px;background:var(--card);color:var(--ink);font-size:1rem;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.item{min-height:96px;padding:10px 4px 8px;border:2px solid var(--line);border-radius:16px;
+  background:var(--card);color:var(--ink);text-align:center;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.item .emo{font-size:2rem;line-height:1.15}
+.item .name{font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.item .sub{color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
+.item.selected{border-color:var(--sel);box-shadow:0 0 0 3px var(--sel) inset;background:#fdecea}
+.item.rare{border-color:var(--rare);background:var(--rare-bg)}
+.item.legend{border-color:var(--gold);background:var(--gold-bg)}
+.item .badge{position:absolute;top:4px;right:6px;font-size:.65rem;font-weight:800;letter-spacing:.03em}
+.item.rare .badge{color:var(--rare)} .item.legend .badge{color:var(--gold)}
+.item.unknown{color:var(--muted);cursor:default}
+.item.unknown .emo{filter:brightness(0);opacity:.28}
+.item.newflash{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+.sectiontitle{font-size:1.15rem;margin:22px 0 8px}
+.hintbox{margin:12px 0 0;padding:10px 14px;border:2px dashed var(--muted);border-radius:12px;
+  background:var(--card);display:none}
+.hintbox.show{display:block}
+.combinebar{position:fixed;left:0;right:0;bottom:0;background:var(--card);
+  border-top:2px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 18px rgba(43,33,24,.12);z-index:10}
+.combineinner{max-width:640px;margin:0 auto}
+.slots{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.05rem;font-weight:700}
+.slot{min-width:104px;min-height:52px;padding:6px 10px;border:2px dashed var(--muted);
+  border-radius:14px;text-align:center;background:var(--bg);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;overflow-wrap:anywhere}
+.slot.filled{border-style:solid;border-color:var(--ink);color:var(--ink);background:var(--card)}
+.plus{font-size:1.3rem}
+.bigbtn{display:block;width:100%;min-height:52px;margin-top:10px;border:none;border-radius:14px;
+  background:var(--accent);color:var(--accent-ink);font-size:1.15rem;font-weight:800;letter-spacing:.03em}
+.bigbtn:disabled{background:#857355;color:#fff;cursor:not-allowed}
+.result{min-height:1.6em;text-align:center;margin-top:8px;font-weight:700}
+.result .fail{color:var(--muted);font-weight:400}
+.sharepanel{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.sharepanel.show{display:flex}
+.sharepanel button,.sharepanel a{min-height:44px;padding:8px 16px;border-radius:999px;
+  border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;
+  text-decoration:none;display:inline-flex;align-items:center}
+footer{max-width:640px;margin:28px auto 0;padding:0 16px;text-align:center;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent);font-weight:700}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti span{position:absolute;top:-10vh;font-size:1.6rem;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(340deg);opacity:.9}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .item.newflash{animation:none}
+  .progressfill{transition:none}
+  .confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>COMBINE <span class="jp">JAPAN</span></h1>
+  <p class="tagline" id="tagline"></p>
+  <div class="topbar" role="group" aria-label="Language / 言語">
+    <button class="pill" id="langEn" aria-pressed="true">English</button>
+    <button class="pill" id="langJa" aria-pressed="false">日本語</button>
+    <button class="pill" id="hintBtn"></button>
+    <button class="pill" id="resetBtn"></button>
+  </div>
+  <div class="progresswrap">
+    <div class="progresslabel"><span id="progressText"></span><span id="progressPct"></span></div>
+    <div class="progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar">
+      <div class="progressfill" id="progressFill"></div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="hintbox" id="hintBox" aria-live="polite"></div>
+  <h2 class="sectiontitle" id="collectionTitle"></h2>
+  <div class="searchrow">
+    <input type="search" id="search" autocomplete="off">
+  </div>
+  <div class="grid" id="grid"></div>
+  <h2 class="sectiontitle" id="dexTitle"></h2>
+  <div class="grid" id="dex"></div>
+  <footer>
+    <p id="howto"></p>
+    <p><a href="https://github.com/kurimob-cmd/CombineJapan" target="_blank" rel="noopener">GitHub</a>
+    ・ <a href="https://kurimob-cmd.github.io/#play" target="_blank" rel="noopener" id="moreApps"></a></p>
+  </footer>
+</main>
+<div class="combinebar">
+  <div class="combineinner">
+    <div class="slots" aria-live="polite">
+      <div class="slot" id="slotA"></div><div class="plus" aria-hidden="true">＋</div><div class="slot" id="slotB"></div>
+    </div>
+    <button class="bigbtn" id="combineBtn" disabled></button>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="sharepanel" id="sharePanel">
+      <button id="cardBtn"></button>
+      <a id="xShare" target="_blank" rel="noopener"></a>
+    </div>
+  </div>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<p class="sr" id="srLive" aria-live="polite"></p>
+<script>
+"use strict";
+const ITEMS=[{"id":"water","e":"💧","ja":"水","en":"Water","rare":0,"r":null},{"id":"fire","e":"🔥","ja":"火","en":"Fire","rare":0,"r":null},{"id":"wood","e":"🌳","ja":"木","en":"Wood","rare":0,"r":null},{"id":"earth","e":"🌏","ja":"土","en":"Earth","rare":0,"r":null},{"id":"rice","e":"🌾","ja":"米","en":"Rice","rare":0,"r":null},{"id":"wind","e":"🌬️","ja":"風","en":"Wind","rare":0,"r":null},{"id":"sun","e":"☀️","ja":"太陽","en":"Sun","rare":0,"r":null},{"id":"iron","e":"🔩","ja":"鉄","en":"Iron","rare":0,"r":null},{"id":"bamboo","e":"🎋","ja":"竹","en":"Bamboo","rare":0,"r":null},{"id":"fish","e":"🐟","ja":"魚","en":"Fish","rare":0,"r":null},{"id":"egg","e":"🥚","ja":"卵","en":"Egg","rare":0,"r":null},{"id":"flower","e":"🌼","ja":"花","en":"Flower","rare":0,"r":null},{"id":"steam","e":"♨️","ja":"蒸気","en":"Steam","rare":0,"r":["water","fire"]},{"id":"clay","e":"🏺","ja":"粘土","en":"Clay","rare":0,"r":["earth","water"]},{"id":"charcoal","e":"⚫","ja":"炭","en":"Charcoal","rare":0,"r":["wood","fire"]},{"id":"sand","e":"🏖️","ja":"砂","en":"Sand","rare":0,"r":["earth","wind"]},{"id":"rain","e":"🌧️","ja":"雨","en":"Rain","rare":0,"r":["water","wind"]},{"id":"mountain","e":"⛰️","ja":"山","en":"Mountain","rare":0,"r":["earth","earth"]},{"id":"forest","e":"🌲","ja":"森","en":"Forest","rare":0,"r":["wood","wood"]},{"id":"sea","e":"🌊","ja":"海","en":"Sea","rare":0,"r":["water","water"]},{"id":"grass","e":"🌿","ja":"草","en":"Grass","rare":0,"r":["earth","sun"]},{"id":"leaf","e":"🍃","ja":"葉","en":"Leaf","rare":0,"r":["wood","wind"]},{"id":"cloud","e":"☁️","ja":"雲","en":"Cloud","rare":0,"r":["steam","wind"]},{"id":"river","e":"🏞️","ja":"川","en":"River","rare":0,"r":["mountain","water"]},{"id":"stone","e":"🪨","ja":"石","en":"Stone","rare":0,"r":["mountain","wind"]},{"id":"salt","e":"🧂","ja":"塩","en":"Salt","rare":0,"r":["sea","sun"]},{"id":"snow","e":"❄️","ja":"雪","en":"Snow","rare":0,"r":["cloud","mountain"]},{"id":"ice","e":"🧊","ja":"氷","en":"Ice","rare":0,"r":["water","snow"]},{"id":"rainbow","e":"🌈","ja":"虹","en":"Rainbow","rare":1,"r":["rain","sun"]},{"id":"lightning","e":"⚡","ja":"雷","en":"Lightning","rare":0,"r":["cloud","cloud"]},{"id":"typhoon","e":"🌀","ja":"台風","en":"Typhoon","rare":0,"r":["wind","sea"]},{"id":"island","e":"🏝️","ja":"島","en":"Island","rare":0,"r":["sea","mountain"]},{"id":"shell","e":"🦪","ja":"貝","en":"Shellfish","rare":0,"r":["sea","sand"]},{"id":"pearl","e":"⚪","ja":"真珠","en":"Pearl","rare":0,"r":["shell","sea"]},{"id":"coral","e":"🪸","ja":"珊瑚","en":"Coral","rare":0,"r":["sea","flower"]},{"id":"nori","e":"🟩","ja":"海苔","en":"Nori Seaweed","rare":0,"r":["sea","grass"]},{"id":"fog","e":"🌫️","ja":"霧","en":"Fog","rare":0,"r":["cloud","earth"]},{"id":"lava","e":"🌋","ja":"溶岩","en":"Lava","rare":0,"r":["mountain","fire"]},{"id":"onsen","e":"♨️","ja":"温泉","en":"Hot Spring","rare":0,"r":["mountain","steam"]},{"id":"waterfall","e":"💦","ja":"滝","en":"Waterfall","rare":0,"r":["river","mountain"]},{"id":"fuji","e":"🗻","ja":"富士山","en":"Mt. Fuji","rare":2,"r":["mountain","snow"]},{"id":"sakura","e":"🌸","ja":"桜","en":"Sakura","rare":1,"r":["flower","wood"]},{"id":"pine","e":"🌲","ja":"松","en":"Pine","rare":0,"r":["wood","snow"]},{"id":"maple","e":"🍁","ja":"紅葉","en":"Maple Leaves","rare":0,"r":["leaf","wind"]},{"id":"night","e":"🌙","ja":"夜","en":"Night","rare":0,"r":["shadow","earth"]},{"id":"moon","e":"🌕","ja":"月","en":"Moon","rare":0,"r":["night","sun"]},{"id":"star","e":"⭐","ja":"星","en":"Star","rare":0,"r":["night","lightning"]},{"id":"winter","e":"⛄","ja":"冬","en":"Winter","rare":0,"r":["snow","wind"]},{"id":"life","e":"🌱","ja":"命","en":"Life","rare":0,"r":["earth","rain"]},{"id":"animal","e":"🐾","ja":"動物","en":"Animal","rare":0,"r":["life","forest"]},{"id":"insect","e":"🐛","ja":"虫","en":"Insect","rare":0,"r":["life","grass"]},{"id":"bird","e":"🐦","ja":"鳥","en":"Bird","rare":0,"r":["animal","wind"]},{"id":"chicken","e":"🐔","ja":"鶏","en":"Chicken","rare":0,"r":["bird","earth"]},{"id":"dog","e":"🐕","ja":"犬","en":"Dog","rare":0,"r":["animal","grass"]},{"id":"cat","e":"🐱","ja":"猫","en":"Cat","rare":0,"r":["animal","night"]},{"id":"horse","e":"🐴","ja":"馬","en":"Horse","rare":0,"r":["animal","mountain"]},{"id":"cow","e":"🐄","ja":"牛","en":"Cow","rare":0,"r":["animal","rice"]},{"id":"pig","e":"🐷","ja":"豚","en":"Pig","rare":0,"r":["animal","clay"]},{"id":"deer","e":"🦌","ja":"鹿","en":"Deer","rare":0,"r":["animal","forest"]},{"id":"bear","e":"🐻","ja":"熊","en":"Bear","rare":0,"r":["animal","honey"]},{"id":"monkey","e":"🐵","ja":"猿","en":"Monkey","rare":0,"r":["animal","bamboo"]},{"id":"rabbit","e":"🐰","ja":"兎","en":"Rabbit","rare":0,"r":["animal","moon"]},{"id":"turtle","e":"🐢","ja":"亀","en":"Turtle","rare":0,"r":["animal","river"]},{"id":"snake","e":"🐍","ja":"蛇","en":"Snake","rare":0,"r":["animal","stone"]},{"id":"frog","e":"🐸","ja":"蛙","en":"Frog","rare":0,"r":["animal","rain"]},{"id":"butterfly","e":"🦋","ja":"蝶","en":"Butterfly","rare":0,"r":["insect","flower"]},{"id":"bee","e":"🐝","ja":"蜂","en":"Bee","rare":0,"r":["insect","sun"]},{"id":"honey","e":"🍯","ja":"蜂蜜","en":"Honey","rare":0,"r":["bee","flower"]},{"id":"crane","e":"🦢","ja":"鶴","en":"Crane","rare":1,"r":["bird","snow"]},{"id":"owl","e":"🦉","ja":"梟","en":"Owl","rare":0,"r":["bird","night"]},{"id":"shrimp","e":"🦐","ja":"海老","en":"Shrimp","rare":0,"r":["fish","sea"]},{"id":"crab","e":"🦀","ja":"蟹","en":"Crab","rare":0,"r":["shell","animal"]},{"id":"octopus","e":"🐙","ja":"蛸","en":"Octopus","rare":0,"r":["sea","animal"]},{"id":"whale","e":"🐳","ja":"鯨","en":"Whale","rare":1,"r":["fish","typhoon"]},{"id":"koi","e":"🎏","ja":"鯉","en":"Koi","rare":1,"r":["fish","river"]},{"id":"human","e":"🧑","ja":"人間","en":"Human","rare":0,"r":["clay","sun"]},{"id":"shadow","e":"👤","ja":"影","en":"Shadow","rare":0,"r":["human","sun"]},{"id":"ghost","e":"👻","ja":"幽霊","en":"Ghost","rare":1,"r":["human","fog"]},{"id":"yokai","e":"👹","ja":"妖怪","en":"Yokai","rare":1,"r":["ghost","mountain"]},{"id":"oni","e":"👺","ja":"鬼","en":"Oni","rare":0,"r":["yokai","fire"]},{"id":"kappa","e":"🥒","ja":"河童","en":"Kappa","rare":0,"r":["yokai","river"]},{"id":"tengu","e":"🪶","ja":"天狗","en":"Tengu","rare":0,"r":["yokai","wind"]},{"id":"kitsune","e":"🦊","ja":"狐","en":"Fox","rare":0,"r":["animal","fire"]},{"id":"dragon","e":"🐉","ja":"竜","en":"Dragon","rare":2,"r":["snake","lightning"]},{"id":"vegetable","e":"🥬","ja":"野菜","en":"Vegetable","rare":0,"r":["grass","rain"]},{"id":"fruit","e":"🍎","ja":"果物","en":"Fruit","rare":0,"r":["flower","rain"]},{"id":"soy","e":"🫘","ja":"大豆","en":"Soybean","rare":0,"r":["earth","rice"]},{"id":"wheat","e":"🌾","ja":"小麦","en":"Wheat","rare":0,"r":["grass","sun"]},{"id":"carrot","e":"🥕","ja":"人参","en":"Carrot","rare":0,"r":["vegetable","maple"]},{"id":"potato","e":"🥔","ja":"芋","en":"Potato","rare":0,"r":["earth","vegetable"]},{"id":"pumpkin","e":"🎃","ja":"南瓜","en":"Pumpkin","rare":0,"r":["vegetable","sun"]},{"id":"tomato","e":"🍅","ja":"トマト","en":"Tomato","rare":0,"r":["vegetable","fire"]},{"id":"cucumber","e":"🥒","ja":"胡瓜","en":"Cucumber","rare":0,"r":["vegetable","water"]},{"id":"eggplant","e":"🍆","ja":"茄子","en":"Eggplant","rare":0,"r":["vegetable","night"]},{"id":"mushroom","e":"🍄","ja":"きのこ","en":"Mushroom","rare":0,"r":["wood","rain"]},{"id":"bambooshoot","e":"🎍","ja":"筍","en":"Bamboo Shoot","rare":0,"r":["bamboo","earth"]},{"id":"mikan","e":"🍊","ja":"みかん","en":"Mikan Orange","rare":0,"r":["fruit","sun"]},{"id":"grape","e":"🍇","ja":"葡萄","en":"Grape","rare":0,"r":["fruit","rain"]},{"id":"strawberry","e":"🍓","ja":"苺","en":"Strawberry","rare":0,"r":["fruit","snow"]},{"id":"peach","e":"🍑","ja":"桃","en":"Peach","rare":0,"r":["fruit","flower"]},{"id":"melon","e":"🍈","ja":"メロン","en":"Melon","rare":0,"r":["fruit","glass"]},{"id":"tea","e":"🍵","ja":"お茶","en":"Tea","rare":0,"r":["leaf","water"]},{"id":"matcha","e":"🟢","ja":"抹茶","en":"Matcha","rare":1,"r":["tea","stone"]},{"id":"milk","e":"🥛","ja":"牛乳","en":"Milk","rare":0,"r":["cow","human"]},{"id":"cheese","e":"🧀","ja":"チーズ","en":"Cheese","rare":0,"r":["milk","salt"]},{"id":"sugar","e":"🍬","ja":"砂糖","en":"Sugar","rare":0,"r":["honey","fire"]},{"id":"flour","e":"🤍","ja":"小麦粉","en":"Flour","rare":0,"r":["wheat","stone"]},{"id":"oil","e":"🫒","ja":"油","en":"Oil","rare":0,"r":["soy","stone"]},{"id":"spice","e":"🌶️","ja":"香辛料","en":"Spice","rare":0,"r":["vegetable","charcoal"]},{"id":"wasabi","e":"💚","ja":"わさび","en":"Wasabi","rare":1,"r":["vegetable","river"]},{"id":"sake","e":"🍶","ja":"酒","en":"Sake","rare":1,"r":["rice","water"]},{"id":"mochi","e":"🍡","ja":"餅","en":"Mochi","rare":0,"r":["rice","rice"]},{"id":"onigiri","e":"🍙","ja":"おにぎり","en":"Onigiri","rare":0,"r":["rice","nori"]},{"id":"friedegg","e":"🍳","ja":"目玉焼き","en":"Fried Egg","rare":0,"r":["egg","fire"]},{"id":"dashi","e":"🍲","ja":"出汁","en":"Dashi Stock","rare":0,"r":["fish","water"]},{"id":"miso","e":"🫙","ja":"味噌","en":"Miso","rare":0,"r":["soy","salt"]},{"id":"tofu","e":"⬜","ja":"豆腐","en":"Tofu","rare":0,"r":["soy","water"]},{"id":"soysauce","e":"🍶","ja":"醤油","en":"Soy Sauce","rare":0,"r":["miso","water"]},{"id":"natto","e":"🫘","ja":"納豆","en":"Natto","rare":0,"r":["soy","steam"]},{"id":"misosoup","e":"🥣","ja":"味噌汁","en":"Miso Soup","rare":0,"r":["miso","dashi"]},{"id":"noodle","e":"🍜","ja":"麺","en":"Noodles","rare":0,"r":["flour","water"]},{"id":"ramen","e":"🍜","ja":"ラーメン","en":"Ramen","rare":1,"r":["noodle","dashi"]},{"id":"udon","e":"🍲","ja":"うどん","en":"Udon","rare":0,"r":["noodle","salt"]},{"id":"knife","e":"🔪","ja":"包丁","en":"Kitchen Knife","rare":0,"r":["iron","bamboo"]},{"id":"sashimi","e":"🐠","ja":"刺身","en":"Sashimi","rare":0,"r":["fish","knife"]},{"id":"sushi","e":"🍣","ja":"寿司","en":"Sushi","rare":2,"r":["rice","sashimi"]},{"id":"tempura","e":"🍤","ja":"天ぷら","en":"Tempura","rare":1,"r":["shrimp","oil"]},{"id":"takoyaki","e":"🐙","ja":"たこ焼き","en":"Takoyaki","rare":0,"r":["octopus","flour"]},{"id":"okonomiyaki","e":"🥞","ja":"お好み焼き","en":"Okonomiyaki","rare":0,"r":["flour","egg"]},{"id":"curry","e":"🍛","ja":"カレー","en":"Curry Rice","rare":1,"r":["rice","spice"]},{"id":"bread","e":"🍞","ja":"パン","en":"Bread","rare":0,"r":["flour","fire"]},{"id":"cake","e":"🍰","ja":"ケーキ","en":"Cake","rare":0,"r":["bread","sugar"]},{"id":"candy","e":"🍭","ja":"飴","en":"Candy","rare":0,"r":["sugar","water"]},{"id":"pudding","e":"🍮","ja":"プリン","en":"Pudding","rare":0,"r":["egg","milk"]},{"id":"icecream","e":"🍨","ja":"アイスクリーム","en":"Ice Cream","rare":0,"r":["milk","ice"]},{"id":"kakigori","e":"🍧","ja":"かき氷","en":"Kakigori Shaved Ice","rare":0,"r":["ice","sugar"]},{"id":"dango","e":"🍡","ja":"団子","en":"Dango","rare":0,"r":["mochi","bamboo"]},{"id":"taiyaki","e":"🐟","ja":"たい焼き","en":"Taiyaki","rare":0,"r":["fish","cake"]},{"id":"beer","e":"🍺","ja":"ビール","en":"Beer","rare":0,"r":["wheat","water"]},{"id":"wine","e":"🍷","ja":"ワイン","en":"Wine","rare":0,"r":["grape","time"]},{"id":"bento","e":"🍱","ja":"弁当","en":"Bento Box","rare":1,"r":["rice","box"]},{"id":"yakitori","e":"🍢","ja":"焼き鳥","en":"Yakitori","rare":0,"r":["chicken","charcoal"]},{"id":"tonkatsu","e":"🍖","ja":"とんかつ","en":"Tonkatsu","rare":0,"r":["pig","oil"]},{"id":"gyoza","e":"🥟","ja":"餃子","en":"Gyoza","rare":0,"r":["flour","pig"]},{"id":"nabe","e":"🍲","ja":"鍋料理","en":"Hot Pot","rare":0,"r":["pot","vegetable"]},{"id":"paper","e":"📄","ja":"紙","en":"Paper","rare":0,"r":["wood","water"]},{"id":"axe","e":"🪓","ja":"斧","en":"Axe","rare":0,"r":["wood","stone"]},{"id":"katana","e":"⚔️","ja":"刀","en":"Katana","rare":1,"r":["iron","fire"]},{"id":"pot","e":"🍲","ja":"土鍋","en":"Clay Pot","rare":0,"r":["clay","fire"]},{"id":"brick","e":"🧱","ja":"煉瓦","en":"Brick","rare":0,"r":["clay","charcoal"]},{"id":"glass","e":"🪟","ja":"ガラス","en":"Glass","rare":0,"r":["sand","fire"]},{"id":"mirror","e":"🪞","ja":"鏡","en":"Mirror","rare":0,"r":["glass","iron"]},{"id":"gold","e":"🥇","ja":"金","en":"Gold","rare":1,"r":["iron","sun"]},{"id":"silver","e":"🥈","ja":"銀","en":"Silver","rare":0,"r":["iron","moon"]},{"id":"box","e":"📦","ja":"箱","en":"Box","rare":0,"r":["wood","paper"]},{"id":"ink","e":"🖋️","ja":"墨","en":"Ink","rare":0,"r":["charcoal","water"]},{"id":"brush","e":"🖌️","ja":"筆","en":"Brush","rare":0,"r":["bamboo","ink"]},{"id":"book","e":"📖","ja":"本","en":"Book","rare":0,"r":["paper","ink"]},{"id":"calligraphy","e":"✍️","ja":"書道","en":"Calligraphy","rare":0,"r":["brush","paper"]},{"id":"painting","e":"🎨","ja":"絵","en":"Painting","rare":0,"r":["paper","flower"]},{"id":"origami","e":"🦢","ja":"折り紙","en":"Origami","rare":1,"r":["paper","bird"]},{"id":"thread","e":"🧵","ja":"糸","en":"Thread","rare":0,"r":["grass","human"]},{"id":"cloth","e":"🧶","ja":"布","en":"Cloth","rare":0,"r":["thread","thread"]},{"id":"kimono","e":"👘","ja":"着物","en":"Kimono","rare":1,"r":["cloth","flower"]},{"id":"umbrella","e":"☂️","ja":"傘","en":"Umbrella","rare":0,"r":["bamboo","paper"]},{"id":"fan","e":"🪭","ja":"扇子","en":"Folding Fan","rare":0,"r":["paper","wind"]},{"id":"lantern","e":"🏮","ja":"提灯","en":"Lantern","rare":0,"r":["paper","fire"]},{"id":"candle","e":"🕯️","ja":"蝋燭","en":"Candle","rare":0,"r":["honey","thread"]},{"id":"tatami","e":"🟩","ja":"畳","en":"Tatami","rare":0,"r":["grass","bamboo"]},{"id":"wheel","e":"🛞","ja":"車輪","en":"Wheel","rare":0,"r":["wood","iron"]},{"id":"electricity","e":"💡","ja":"電気","en":"Electricity","rare":1,"r":["lightning","iron"]},{"id":"time","e":"⏳","ja":"時間","en":"Time","rare":0,"r":["sand","glass"]},{"id":"house","e":"🏠","ja":"家","en":"House","rare":0,"r":["wood","brick"]},{"id":"village","e":"🏘️","ja":"村","en":"Village","rare":0,"r":["house","house"]},{"id":"town","e":"🏙️","ja":"町","en":"Town","rare":0,"r":["village","village"]},{"id":"city","e":"🌆","ja":"都市","en":"City","rare":0,"r":["town","town"]},{"id":"castle","e":"🏯","ja":"城","en":"Castle","rare":2,"r":["stone","house"]},{"id":"god","e":"✨","ja":"神","en":"Kami Spirit","rare":0,"r":["human","star"]},{"id":"shrine","e":"⛩️","ja":"神社","en":"Shrine","rare":1,"r":["house","god"]},{"id":"torii","e":"⛩️","ja":"鳥居","en":"Torii Gate","rare":0,"r":["shrine","wood"]},{"id":"temple","e":"🛕","ja":"寺","en":"Temple","rare":0,"r":["house","sound"]},{"id":"sound","e":"🔊","ja":"音","en":"Sound","rare":0,"r":["wind","bamboo"]},{"id":"buddha","e":"🗿","ja":"大仏","en":"Great Buddha","rare":2,"r":["temple","stone"]},{"id":"bridge","e":"🌉","ja":"橋","en":"Bridge","rare":0,"r":["wood","river"]},{"id":"onsentown","e":"🏨","ja":"温泉街","en":"Onsen Town","rare":0,"r":["onsen","town"]},{"id":"ricefield","e":"🌾","ja":"田んぼ","en":"Rice Field","rare":0,"r":["rice","river"]},{"id":"konbini","e":"🏪","ja":"コンビニ","en":"Convenience Store","rare":1,"r":["house","electricity"]},{"id":"boat","e":"⛵","ja":"船","en":"Boat","rare":0,"r":["wood","sea"]},{"id":"train","e":"🚃","ja":"電車","en":"Train","rare":1,"r":["iron","electricity"]},{"id":"shinkansen","e":"🚄","ja":"新幹線","en":"Shinkansen","rare":2,"r":["train","lightning"]},{"id":"car","e":"🚗","ja":"車","en":"Car","rare":0,"r":["iron","wheel"]},{"id":"airplane","e":"✈️","ja":"飛行機","en":"Airplane","rare":0,"r":["bird","iron"]},{"id":"rocket","e":"🚀","ja":"ロケット","en":"Rocket","rare":0,"r":["airplane","fire"]},{"id":"phone","e":"📱","ja":"スマホ","en":"Smartphone","rare":1,"r":["glass","electricity"]},{"id":"computer","e":"💻","ja":"パソコン","en":"Computer","rare":0,"r":["phone","electricity"]},{"id":"robot","e":"🤖","ja":"ロボット","en":"Robot","rare":2,"r":["iron","computer"]},{"id":"game","e":"🎮","ja":"ゲーム","en":"Video Game","rare":0,"r":["computer","human"]},{"id":"music","e":"🎵","ja":"音楽","en":"Music","rare":0,"r":["sound","human"]},{"id":"taiko","e":"🥁","ja":"太鼓","en":"Taiko Drum","rare":0,"r":["wood","cow"]},{"id":"shamisen","e":"🪕","ja":"三味線","en":"Shamisen","rare":0,"r":["wood","thread"]},{"id":"karaoke","e":"🎤","ja":"カラオケ","en":"Karaoke","rare":0,"r":["music","phone"]},{"id":"samurai","e":"⚔️","ja":"侍","en":"Samurai","rare":1,"r":["human","katana"]},{"id":"ninja","e":"🥷","ja":"忍者","en":"Ninja","rare":2,"r":["human","shadow"]},{"id":"sumo","e":"🤼","ja":"相撲","en":"Sumo","rare":0,"r":["human","human"]},{"id":"fisherman","e":"🎣","ja":"漁師","en":"Fisherman","rare":0,"r":["human","boat"]},{"id":"fireworks","e":"🎆","ja":"花火","en":"Fireworks","rare":1,"r":["fire","night"]},{"id":"festival","e":"🎪","ja":"祭り","en":"Festival","rare":1,"r":["human","taiko"]},{"id":"hanami","e":"🌸","ja":"花見","en":"Hanami","rare":0,"r":["sakura","human"]},{"id":"kadomatsu","e":"🎍","ja":"門松","en":"Kadomatsu","rare":0,"r":["pine","bamboo"]},{"id":"daruma","e":"🔴","ja":"だるま","en":"Daruma","rare":0,"r":["paper","human"]},{"id":"manekineko","e":"🐱","ja":"招き猫","en":"Maneki-neko","rare":1,"r":["cat","gold"]},{"id":"omamori","e":"🧿","ja":"お守り","en":"Omamori Charm","rare":1,"r":["shrine","cloth"]},{"id":"koinobori","e":"🎏","ja":"鯉のぼり","en":"Koinobori","rare":0,"r":["koi","wind"]},{"id":"newyear","e":"🎍","ja":"正月","en":"New Year","rare":0,"r":["mochi","pine"]},{"id":"love","e":"❤️","ja":"愛","en":"Love","rare":0,"r":["human","flower"]},{"id":"luck","e":"🍀","ja":"幸運","en":"Luck","rare":0,"r":["grass","rainbow"]}];
+const byId={}; ITEMS.forEach(it=>byId[it.id]=it);
+const RECIPES={};
+ITEMS.forEach(it=>{ if(it.r){ RECIPES[[it.r[0],it.r[1]].sort().join("+")]=it.id; }});
+const TOTAL=ITEMS.length;
+const BASE=ITEMS.filter(it=>!it.r).map(it=>it.id);
+const STR={
+ en:{tagline:"Mix two Japanese things. Discover something new.",
+  hint:"💡 Hint",reset:"Reset",collection:"Your collection — tap two to combine",
+  dex:"Discovery dex",search:"Search items…",
+  howto:"Tap two items (tap the same one twice to combine it with itself, or drag one onto another), then press COMBINE. Rice + water = sake. Mountain + snow = Mt. Fuji. Progress is saved on this device only. Free, no signup.",
+  more:"More free apps",combine:"COMBINE!",pick:"Pick two",empty:"？",
+  found:(n,t)=>`Discovered ${n} / ${t}`,
+  newItem:(e,n)=>`✨ New discovery! ${e} ${n}`,
+  already:(e,n)=>`You made ${e} ${n} again.`,
+  fail:"Nothing happened… try another pair.",
+  rare:"RARE",legend:"LEGEND",
+  hintText:(e,n)=>`💡 Hint: try combining ${e} ${n} with something else.`,
+  hintNone:"💡 No hints left — you found everything reachable from here!",
+  card:"Save discovery card (PNG)",xshare:"Share on X",
+  shareText:(e,n,c,t)=>`I discovered ${e} ${n} in COMBINE JAPAN! (${c}/${t} found) Can you find all ${t}?`,
+  resetConfirm:"Reset all discoveries and start over?",
+  unknown:"？？？"},
+ ja:{tagline:"和のものを2つ混ぜて、新しい発見をしよう。",
+  hint:"💡 ヒント",reset:"リセット",collection:"コレクション — 2つタップして組み合わせ",
+  dex:"発見図鑑",search:"アイテムを検索…",
+  howto:"アイテムを2つタップ（同じものを2回タップで自分同士、ドラッグで重ねてもOK）して組み合わせるだけ。米＋水＝酒、山＋雪＝富士山。記録はこの端末の中だけに保存されます。無料・登録不要。",
+  more:"他の無料アプリ",combine:"組み合わせる！",pick:"2つ選んでね",empty:"？",
+  found:(n,t)=>`発見 ${n} / ${t}`,
+  newItem:(e,n)=>`✨ 新発見！ ${e} ${n}`,
+  already:(e,n)=>`${e} ${n} がまたできた。`,
+  fail:"何も起きなかった…別の組み合わせを試そう。",
+  rare:"レア",legend:"伝説",
+  hintText:(e,n)=>`💡 ヒント：「${e} ${n}」と何かを組み合わせてみよう。`,
+  hintNone:"💡 ヒントはもうないよ。ここから届くものは全部見つけた！",
+  card:"発見カードを保存（PNG）",xshare:"Xでシェア",
+  shareText:(e,n,c,t)=>`COMBINE JAPANで${e} ${n}を発見！（${c}/${t}）全${t}種、見つけられる？`,
+  resetConfirm:"発見記録を全部消して最初からやり直す？",
+  unknown:"？？？"}
+};
+let lang=localStorage.getItem("cj-lang")||((navigator.language||"en").startsWith("ja")?"ja":"en");
+let discovered;
+try{ discovered=new Set(JSON.parse(localStorage.getItem("cj-found")||"null")||BASE); }
+catch(e){ discovered=new Set(BASE); }
+BASE.forEach(id=>discovered.add(id));
+let sel=[]; let lastFound=null;
+const $=id=>document.getElementById(id);
+const t=()=>STR[lang];
+const nameOf=it=>lang==="ja"?it.ja:it.en;
+const subOf=it=>lang==="ja"?it.en:it.ja;
+function save(){ localStorage.setItem("cj-found",JSON.stringify([...discovered]));
+  localStorage.setItem("cj-lang",lang); }
+function rarityBadge(it){
+  if(it.rare===2) return `<span class="badge">★ ${t().legend}</span>`;
+  if(it.rare===1) return `<span class="badge">★ ${t().rare}</span>`;
+  return "";
+}
+function itemBtn(it,unknown){
+  const b=document.createElement("button");
+  b.className="item"+(it.rare===2?" legend":it.rare===1?" rare":"")+(unknown?" unknown":"");
+  b.dataset.id=it.id;
+  if(unknown){
+    b.disabled=true;
+    b.setAttribute("aria-label",t().unknown);
+    b.innerHTML=`<span class="emo" aria-hidden="true">${it.e}</span><span class="name">${t().unknown}</span>`;
+  }else{
+    b.setAttribute("aria-pressed",sel.includes(it.id)?"true":"false");
+    if(sel.includes(it.id)) b.classList.add("selected");
+    b.innerHTML=`${rarityBadge(it)}<span class="emo" aria-hidden="true">${it.e}</span>`+
+      `<span class="name">${nameOf(it)}</span><span class="sub">${subOf(it)}</span>`;
+    b.addEventListener("click",()=>toggle(it.id));
+    b.draggable=true;
+    b.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("text/plain",it.id);});
+    b.addEventListener("dragover",ev=>ev.preventDefault());
+    b.addEventListener("drop",ev=>{ev.preventDefault();
+      const from=ev.dataTransfer.getData("text/plain");
+      if(from&&byId[from]){ sel=[from,it.id]; render(); combine(); }});
+  }
+  return b;
+}
+function render(){
+  document.documentElement.lang=lang;
+  $("tagline").textContent=t().tagline;
+  $("hintBtn").textContent=t().hint;
+  $("resetBtn").textContent=t().reset;
+  $("collectionTitle").textContent=t().collection;
+  $("dexTitle").textContent=t().dex;
+  $("search").placeholder=t().search;
+  $("howto").textContent=t().howto;
+  $("moreApps").textContent=t().more;
+  $("langEn").setAttribute("aria-pressed",lang==="en"?"true":"false");
+  $("langJa").setAttribute("aria-pressed",lang==="ja"?"true":"false");
+  const n=discovered.size, pct=Math.round(n/TOTAL*100);
+  $("progressText").textContent=t().found(n,TOTAL);
+  $("progressPct").textContent=pct+"%";
+  $("progressFill").style.width=pct+"%";
+  $("progressbar").setAttribute("aria-valuenow",pct);
+  const q=$("search").value.trim().toLowerCase();
+  const grid=$("grid"); grid.innerHTML="";
+  ITEMS.filter(it=>discovered.has(it.id))
+    .filter(it=>!q||it.ja.includes(q)||it.en.toLowerCase().includes(q))
+    .forEach(it=>grid.appendChild(itemBtn(it,false)));
+  const dex=$("dex"); dex.innerHTML="";
+  ITEMS.forEach(it=>dex.appendChild(itemBtn(it,!discovered.has(it.id))));
+  const slot=(el,id)=>{
+    if(id){ el.className="slot filled"; el.textContent=byId[id].e+" "+nameOf(byId[id]); }
+    else{ el.className="slot"; el.textContent=t().empty; }
+  };
+  slot($("slotA"),sel[0]); slot($("slotB"),sel[1]);
+  const btn=$("combineBtn");
+  btn.disabled=sel.length!==2;
+  btn.textContent=sel.length===2?t().combine:t().pick;
+  $("cardBtn").textContent=t().card;
+  $("xShare").textContent=t().xshare;
+}
+function toggle(id){
+  const i=sel.indexOf(id);
+  if(i>=0 && sel.length===1){ sel=[id,id]; }
+  else if(i>=0){ sel.splice(i,1); }
+  else if(sel.length<2){ sel.push(id); }
+  else{ sel=[sel[1],id]; }
+  render();
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("confetti"); box.innerHTML="";
+  const em=["🌸","✨","🎉","⭐","🍡"];
+  for(let i=0;i<26;i++){
+    const s=document.createElement("span");
+    s.textContent=em[i%em.length];
+    s.style.left=(Math.random()*96)+"vw";
+    s.style.animationDelay=(Math.random()*0.5)+"s";
+    box.appendChild(s);
+  }
+  setTimeout(()=>box.innerHTML="",2400);
+}
+function combine(){
+  if(sel.length!==2) return;
+  const key=[sel[0],sel[1]].sort().join("+");
+  const resId=RECIPES[key];
+  const res=$("result");
+  if(!resId){
+    res.innerHTML=`<span class="fail">${t().fail}</span>`;
+    $("srLive").textContent=t().fail;
+    sel=[]; render(); return;
+  }
+  const it=byId[resId];
+  const isNew=!discovered.has(resId);
+  if(isNew){ discovered.add(resId); save(); }
+  lastFound=it;
+  res.textContent=isNew?t().newItem(it.e,nameOf(it)):t().already(it.e,nameOf(it));
+  $("srLive").textContent=res.textContent;
+  if(isNew&&(it.rare>=1)) confetti();
+  const panel=$("sharePanel");
+  panel.classList.toggle("show",isNew);
+  if(isNew){
+    const txt=t().shareText(it.e,nameOf(it),discovered.size,TOTAL);
+    $("xShare").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(txt)+
+      "&url="+encodeURIComponent("https://kurimob-cmd.github.io/CombineJapan/");
+  }
+  sel=[]; render();
+  if(isNew){
+    const el=document.querySelector(`#grid .item[data-id="${resId}"]`);
+    if(el){ el.classList.add("newflash"); }
+  }
+}
+$("combineBtn").addEventListener("click",combine);
+$("search").addEventListener("input",render);
+$("langEn").addEventListener("click",()=>{lang="en";save();render();});
+$("langJa").addEventListener("click",()=>{lang="ja";save();render();});
+$("hintBtn").addEventListener("click",()=>{
+  const cands=ITEMS.filter(it=>it.r&&!discovered.has(it.id)&&
+    (discovered.has(it.r[0])||discovered.has(it.r[1])));
+  const both=cands.filter(it=>discovered.has(it.r[0])&&discovered.has(it.r[1]));
+  const pool=both.length?both:cands;
+  const box=$("hintBox"); box.classList.add("show");
+  if(!pool.length){ box.textContent=t().hintNone; return; }
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  const known=discovered.has(pick.r[0])?pick.r[0]:pick.r[1];
+  box.textContent=t().hintText(byId[known].e,nameOf(byId[known]));
+});
+$("resetBtn").addEventListener("click",()=>{
+  if(!confirm(t().resetConfirm)) return;
+  discovered=new Set(BASE); sel=[]; lastFound=null;
+  $("result").textContent=""; $("sharePanel").classList.remove("show");
+  $("hintBox").classList.remove("show");
+  save(); render();
+});
+$("cardBtn").addEventListener("click",()=>{
+  if(!lastFound) return;
+  const it=lastFound, c=document.createElement("canvas");
+  c.width=1200; c.height=630;
+  const x=c.getContext("2d");
+  x.fillStyle=it.rare===2?"#fdf3c4":it.rare===1?"#f2e4f7":"#f7f1e3";
+  x.fillRect(0,0,1200,630);
+  x.strokeStyle="#2b2118"; x.lineWidth=10; x.strokeRect(24,24,1152,582);
+  x.textAlign="center"; x.fillStyle="#2b2118";
+  x.font="700 44px sans-serif";
+  x.fillText(lang==="ja"?"✨ 新発見！":"✨ NEW DISCOVERY!",600,110);
+  x.font="220px sans-serif"; x.fillText(it.e,600,360);
+  x.font="800 72px sans-serif"; x.fillText(nameOf(it),600,470);
+  x.font="400 40px sans-serif"; x.fillStyle="#6b5a48";
+  x.fillText(subOf(it)+"  ・  "+discovered.size+" / "+TOTAL,600,535);
+  x.font="700 36px sans-serif"; x.fillStyle="#b03a2e";
+  x.fillText("COMBINE JAPAN",600,590);
+  const a=document.createElement("a");
+  a.download="combine-japan-"+it.id+".png";
+  a.href=c.toDataURL("image/png"); a.click();
+});
+render();
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6eab04615e0d4e8c944a2d7a89e90d4f"}'></script>
+</body>
+</html>
